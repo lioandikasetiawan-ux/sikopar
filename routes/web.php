@@ -14,24 +14,13 @@ use App\Http\Controllers\SekretarisParokiController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\PageController; // <--- PASTIKAN INI ADA DAN TIDAK DUPLIKAT
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Di sini Anda dapat mendaftarkan rute web untuk aplikasi Anda. Rute-rute ini
-| dimuat oleh RouteServiceProvider dalam grup yang berisi middleware "web".
-| Sekarang buatlah sesuatu yang hebat!
-|
-*/
-
 // Rute untuk Halaman Landing
 Route::get('/', function () {
     if (Auth::check()) {
         return (new AuthController())->redirectToDashboard(Auth::user());
     }
-    return view('landing'); // Ini adalah landing page Anda saat ini
-})->name('landing'); // Tetap gunakan 'landing' sebagai nama untuk halaman utama publik Anda
+    return view('landing'); 
+})->name('landing');
 
 // Rute Otentikasi
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -57,9 +46,6 @@ Route::middleware(['auth'])->group(function () {
             return view('dashboard.general');
         })->name('general');
     });
-
-    // --- FITUR BERDASARKAN PERAN ---
-
     // Grup Super Admin
     Route::prefix('super-admin')->name('super-admin.')->middleware('role.or.superadmin:super-admin')->group(function () {
         Route::resource('users', UserController::class);
@@ -67,9 +53,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Rute untuk Super Admin kembali ke dashboard utamanya dari peran lain
         Route::post('/return-to-dashboard', function(Request $request) {
-            // Pastikan pengguna adalah super-admin dan sedang login
             if (Auth::user() && Auth::user()->hasRole('super-admin')) {
-                // Tidak perlu logout, cukup redirect
                 return redirect()->route('dashboard.super-admin');
             }
             // Jika tidak memenuhi syarat, lakukan logout penuh (ini skenario tidak biasa)
@@ -128,17 +112,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/laporan/history', [LaporanKolekteController::class, 'historySekretarisParoki'])->name('laporan.history.sekretaris-paroki');
         });
     });
-
-    // Rute Global untuk Pengumuman (jika ada, biarkan di sini)
-    // Route::get('/pengumuman', [PengumumanController::class, 'index'])->name('pengumuman.index');
 });
 
-// --- Rute Halaman Publik (yang akan diakses dari navbar) ---
-// Pastikan rute ini DILUAR dari grup middleware 'auth' agar bisa diakses tanpa login.
 Route::get('/profil-gereja', [PageController::class, 'profilGereja'])->name('profil-gereja');
 Route::get('/kegiatan-agenda', [PageController::class, 'kegiatanAgenda'])->name('kegiatan-agenda');
 Route::get('/galeri', [PageController::class, 'galeri'])->name('galeri');
 Route::get('/informasi', [PageController::class, 'informasi'])->name('informasi');
-// Jika Anda ingin "Tentang Gereja" di footer mengarah ke halaman yang berbeda dari "Profil Gereja",
-// Anda bisa menambahkan rute terpisah di sini:
-// Route::get('/tentang-gereja', [PageController::class, 'tentangGereja'])->name('tentang-gereja');
